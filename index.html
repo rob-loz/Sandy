@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandy – Ranked!</title>
+<meta name="description" content="Our group's film-by-film ranking of Sandy's movies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --salt: #EEF3F2;
+    --ink: #10243A;
+    --ink-soft: #4A5D70;
+    --tide: #1F6F78;
+    --sash: #B8225E;
+    --gold: #9A6F00;
+    --sand: #D9C7A0;
+    --sand-soft: #E7DDC3;
+    --white: #FFFFFF;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--salt);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 64px; }
+
+  header { padding: 40px 0 8px; }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 11vw, 4.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin: 0;
+  }
+  h1 .bang { color: var(--sash); }
+  .tagline { margin: 12px 0 0; color: var(--ink-soft); max-width: 46ch; }
+
+  nav[role="tablist"] {
+    display: flex; gap: 4px; margin: 28px 0 24px;
+    border-bottom: 2px solid var(--sand);
+  }
+  nav button {
+    appearance: none; background: none; border: 0; cursor: pointer;
+    font: 600 1rem var(--body); color: var(--ink-soft);
+    padding: 10px 14px; margin-bottom: -2px;
+    border-bottom: 3px solid transparent;
+  }
+  nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--sash); }
+  button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 3px solid var(--tide); outline-offset: 2px;
+  }
+
+  /* leaderboard */
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .summary { color: var(--ink-soft); margin: 0; }
+  .toggle { display: inline-flex; background: var(--sand-soft); border-radius: 999px; padding: 3px; }
+  .toggle button {
+    appearance: none; border: 0; background: none; cursor: pointer;
+    font: 600 0.9rem var(--body); color: var(--ink-soft);
+    padding: 6px 14px; border-radius: 999px;
+  }
+  .toggle button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+
+  ol.board { list-style: none; margin: 0; padding: 0; }
+  .row { border-bottom: 1px solid var(--sand); }
+  .row.first { background: linear-gradient(90deg, rgba(184,34,94,0.09), rgba(184,34,94,0) 70%); border-bottom-color: var(--sash); }
+  .row-head {
+    appearance: none; background: none; border: 0; cursor: pointer; width: 100%;
+    display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 8px;
+    text-align: left; color: inherit; font: inherit; padding: 14px 4px;
+  }
+  .rank {
+    font-family: var(--display); font-weight: 800; font-size: 2.6rem; line-height: 1;
+    letter-spacing: -0.04em; color: var(--tide); font-variant-numeric: tabular-nums;
+  }
+  .row.first .rank { color: var(--sash); font-size: 3.2rem; }
+  .title { display: block; font-weight: 600; font-size: 1.05rem; line-height: 1.25; }
+  .meta { display: block; color: var(--ink-soft); font-size: 0.875rem; }
+  .score { font-family: var(--display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .detail { padding: 0 4px 18px 64px; }
+  .detail[hidden] { display: none; }
+  .bars { display: grid; gap: 8px; margin: 0; }
+  .bar { display: grid; grid-template-columns: 112px 1fr 44px; align-items: center; gap: 10px; font-size: 0.875rem; }
+  .track { height: 8px; background: var(--sand-soft); border-radius: 4px; overflow: hidden; }
+  .fill { height: 100%; background: var(--tide); border-radius: 4px; }
+  .bar .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .votes { margin: 12px 0 0; color: var(--ink-soft); font-size: 0.875rem; }
+  .note { color: var(--ink-soft); font-size: 0.875rem; margin: 20px 0 0; }
+
+  details.waiting { margin-top: 28px; }
+  details.waiting summary { cursor: pointer; font: 600 1.05rem var(--body); padding: 8px 0; }
+  details.waiting ul { list-style: none; margin: 8px 0 0; padding: 0; columns: 1; }
+  details.waiting li { padding: 8px 0; border-bottom: 1px solid var(--sand-soft); display: flex; justify-content: space-between; gap: 12px; }
+  details.waiting .need { color: var(--ink-soft); white-space: nowrap; font-size: 0.875rem; }
+
+  /* form */
+  form { display: grid; gap: 22px; }
+  .field { display: grid; gap: 6px; }
+  label, .label { font-weight: 600; }
+  .hint { color: var(--ink-soft); font-size: 0.875rem; margin: 0; }
+  select, input[type="text"], input[type="password"] {
+    width: 100%; font: inherit; color: var(--ink); background: var(--white);
+    border: 2px solid var(--sand); border-radius: 8px; padding: 11px 12px;
+  }
+  .scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  .scale button {
+    appearance: none; cursor: pointer; background: var(--white); color: var(--ink);
+    border: 2px solid var(--sand); border-radius: 8px;
+    font: 600 1rem var(--body); padding: 10px 0; font-variant-numeric: tabular-nums;
+  }
+  .scale button[aria-checked="true"] { background: var(--tide); border-color: var(--tide); color: var(--white); }
+  .scale.jnsq { grid-template-columns: repeat(3, 1fr); max-width: 320px; }
+  .scale.jnsq button[aria-checked="true"] { background: var(--sash); border-color: var(--sash); }
+  @media (max-width: 440px) {
+    .scale { grid-template-columns: repeat(5, 1fr); }
+    .bar { grid-template-columns: 96px 1fr 40px; }
+    .detail { padding-left: 4px; }
+  }
+  .primary {
+    appearance: none; cursor: pointer; border: 0; border-radius: 8px;
+    background: var(--ink); color: var(--white); font: 600 1.05rem var(--body);
+    padding: 14px 20px; justify-self: start;
+  }
+  .primary[disabled] { opacity: 0.6; cursor: progress; }
+  .status { margin: 0; padding: 12px 14px; border-radius: 8px; font-weight: 500; }
+  .status[hidden] { display: none; }
+  .status.ok { background: #DDEFE6; color: #12482B; }
+  .status.err { background: #F8DDE6; color: #6B0F30; }
+  .empty { color: var(--ink-soft); padding: 24px 0; }
+  .check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+  .check input { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Sandy – Ranked<span class="bang">!</span></h1>
+    <p class="tagline">Every film rated on Sandy, Plot, Cast, Soundtrack, Location and a pinch of je ne sais quoi.</p>
+  </header>
+
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-board" aria-controls="panel-board" aria-selected="true">Leaderboard</button>
+    <button role="tab" id="tab-rate" aria-controls="panel-rate" aria-selected="false">Rate a film</button>
+  </nav>
+
+  <section id="panel-board" role="tabpanel" aria-labelledby="tab-board">
+    <div class="controls">
+      <p class="summary" id="summary">Loading…</p>
+      <div class="toggle" role="group" aria-label="Score type">
+        <button type="button" data-mode="adjusted" aria-pressed="true">Adjusted</button>
+        <button type="button" data-mode="total" aria-pressed="false">Total</button>
+      </div>
+    </div>
+    <ol class="board" id="board"></ol>
+    <p class="note" id="note"></p>
+    <details class="waiting" id="waiting" hidden>
+      <summary id="waiting-summary"></summary>
+      <ul id="waiting-list"></ul>
+    </details>
+  </section>
+
+  <section id="panel-rate" role="tabpanel" aria-labelledby="tab-rate" hidden>
+    <form id="rate-form" novalidate>
+      <div class="field">
+        <label for="film">Film</label>
+        <select id="film" required></select>
+      </div>
+
+      <div class="field">
+        <label for="rater">Who are you?</label>
+        <select id="rater" required></select>
+        <input type="text" id="new-rater" maxlength="40" placeholder="Your name" aria-label="Your name" hidden>
+      </div>
+
+      <div id="scales" class="field"></div>
+
+      <div class="field">
+        <span class="label" id="jnsq-label">Je ne sais quoi</span>
+        <p class="hint">Adds or takes away from the film's total. Pick −1, 0 or +1.</p>
+        <div class="scale jnsq" role="radiogroup" aria-labelledby="jnsq-label" id="jnsq"></div>
+      </div>
+
+      <div class="field">
+        <label for="passcode">Group passcode</label>
+        <input type="password" id="passcode" autocomplete="off">
+        <label class="check"><input type="checkbox" id="remember"> Remember it on this device</label>
+      </div>
+
+      <p class="status" id="status" role="status" hidden></p>
+      <button class="primary" type="submit" id="submit">Save rating</button>
+    </form>
+  </section>
+</div>
+
+<script>
+(function () {
+  var API = 'https://oekhvdicoykiwfpmoefc.supabase.co';
+  var KEY = 'sb_publishable_dJKt3QqWqJDrXxccVS0rLw_N2z55SnG';
+  var VOTES_NEEDED = 4;
+
+  var CATEGORIES = [
+    { key: 'sandy', label: 'Sandy' },
+    { key: 'plot', label: 'Plot' },
+    { key: 'cast_score', label: 'Overall cast' },
+    { key: 'soundtrack', label: 'Soundtrack' },
+    { key: 'location', label: 'Location' }
+  ];
+
+  var state = { films: [], raters: [], mode: 'adjusted', open: {}, values: {}, jnsq: 0 };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(n, d) { return Number(n).toFixed(d == null ? 1 : d); }
+  function signed(n) {
+    var v = Number(n);
+    return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(2);
+  }
+  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function fetchStored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function rpc(fn, args) {
+    return fetch(API + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (body) {
+        if (!res.ok) {
+          var err = new Error((body && body.message) || 'Request failed');
+          err.code = body && body.code;
+          throw err;
+        }
+        return body;
+      });
+    });
+  }
+
+  /* ---------- tabs ---------- */
+  function showTab(name) {
+    var rate = name === 'rate';
+    $('tab-board').setAttribute('aria-selected', String(!rate));
+    $('tab-rate').setAttribute('aria-selected', String(rate));
+    $('panel-board').hidden = rate;
+    $('panel-rate').hidden = !rate;
+    if (history.replaceState) history.replaceState(null, '', rate ? '#rate' : location.pathname + location.search);
+  }
+  $('tab-board').addEventListener('click', function () { showTab('board'); });
+  $('tab-rate').addEventListener('click', function () { showTab('rate'); });
+
+  /* ---------- leaderboard ---------- */
+  function rankOf(f) { return state.mode === 'adjusted' ? f.adjusted_rank : f.total_rank; }
+  function scoreOf(f) { return state.mode === 'adjusted' ? f.adjusted_points : f.total_points; }
+
+  function renderBoard() {
+    var rated = state.films.filter(function (f) { return f.votes > 0; });
+    var waiting = state.films.filter(function (f) { return f.votes === 0; });
+
+    rated.sort(function (a, b) {
+      return (rankOf(a) - rankOf(b)) || a.title.localeCompare(b.title);
+    });
+
+    $('summary').textContent = rated.length + ' films ranked, ' + waiting.length + ' still to watch';
+
+    if (!rated.length) {
+      $('board').innerHTML = '<li class="empty">No ratings yet. Use Rate a film to add the first one.</li>';
+    } else {
+      $('board').innerHTML = rated.map(function (f) {
+        var rank = rankOf(f);
+        var open = !!state.open[f.film_id];
+        var genres = (f.genres || []).join(', ');
+        var bars = [
+          ['Sandy', f.avg_sandy], ['Plot', f.avg_plot], ['Overall cast', f.avg_cast],
+          ['Soundtrack', f.avg_soundtrack], ['Location', f.avg_location]
+        ].map(function (b) {
+          return '<div class="bar"><span>' + b[0] + '</span><span class="track"><span class="fill" style="width:' +
+            Math.max(0, Math.min(100, Number(b[1]) * 10)) + '%;display:block"></span></span><span class="val">' + num(b[1]) + '</span></div>';
+        }).join('');
+        return '<li class="row' + (rank === 1 ? ' first' : '') + '">' +
+          '<button type="button" class="row-head" data-id="' + f.film_id + '" aria-expanded="' + open + '" aria-controls="d-' + f.film_id + '">' +
+            '<span class="rank">' + rank + '</span>' +
+            '<span><span class="title">' + esc(f.title) + '</span>' +
+            '<span class="meta">' + esc(f.release_year || '') + (genres ? ', ' + esc(genres) : '') + '</span></span>' +
+            '<span class="score">' + num(scoreOf(f)) + '</span>' +
+          '</button>' +
+          '<div class="detail" id="d-' + f.film_id + '"' + (open ? '' : ' hidden') + '>' +
+            '<div class="bars">' + bars + '</div>' +
+            '<p class="votes">Je ne sais quoi averages ' + signed(f.avg_jnsq) + '. ' + f.votes + (f.votes === 1 ? ' vote' : ' votes') +
+            (f.remaining_votes > 0 ? ', ' + f.remaining_votes + ' more to go.' : '.') + '</p>' +
+          '</div></li>';
+      }).join('');
+    }
+
+    $('note').textContent = state.mode === 'adjusted'
+      ? 'Adjusted score counts Overall cast at two thirds, and Soundtrack and Location at half.'
+      : 'Total score adds up the average of every category, with no weighting.';
+
+    var wl = $('waiting');
+    if (waiting.length) {
+      wl.hidden = false;
+      $('waiting-summary').textContent = 'Still to watch (' + waiting.length + ')';
+      $('waiting-list').innerHTML = waiting.map(function (f) {
+        return '<li><span>' + esc(f.title) + ' <span class="need">' + esc(f.release_year || '') + '</span></span>' +
+          '<span class="need">' + f.remaining_votes + ' votes needed</span></li>';
+      }).join('');
+    } else {
+      wl.hidden = true;
+    }
+  }
+
+  $('board').addEventListener('click', function (e) {
+    var btn = e.target.closest('.row-head');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    state.open[id] = !state.open[id];
+    btn.setAttribute('aria-expanded', String(!!state.open[id]));
+    $('d-' + id).hidden = !state.open[id];
+  });
+
+  document.querySelectorAll('.toggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.mode = b.getAttribute('data-mode');
+      document.querySelectorAll('.toggle button').forEach(function (x) {
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      renderBoard();
+    });
+  });
+
+  /* ---------- form ---------- */
+  function buildFilmSelect() {
+    var sel = $('film');
+    var current = sel.value;
+    var need = state.films.filter(function (f) { return f.remaining_votes > 0; });
+    var done = state.films.filter(function (f) { return f.remaining_votes === 0; });
+    function by(a, b) { return a.title.localeCompare(b.title); }
+    function opt(f) { return '<option value="' + f.film_id + '">' + esc(f.title) + ' (' + esc(f.release_year || '') + ')</option>'; }
+    sel.innerHTML = '<option value="">Choose a film</option>' +
+      '<optgroup label="Needs votes">' + need.sort(by).map(opt).join('') + '</optgroup>' +
+      '<optgroup label="Has all ' + VOTES_NEEDED + ' votes">' + done.sort(by).map(opt).join('') + '</optgroup>';
+    if (current) sel.value = current;
+  }
+
+  function buildRaterSelect() {
+    var sel = $('rater');
+    var current = sel.value;
+    sel.innerHTML = '<option value="">Choose your name</option>' +
+      state.raters.map(function (r) { return '<option value="' + r.id + '">' + esc(r.name) + '</option>'; }).join('') +
+      '<option value="__new">Add a new name\u2026</option>';
+    if (current) sel.value = current;
+    var saved = fetchStored('sandy.rater');
+    if (!current && saved && state.raters.some(function (r) { return String(r.id) === saved; })) sel.value = saved;
+  }
+
+  $('rater').addEventListener('change', function () {
+    var isNew = this.value === '__new';
+    $('new-rater').hidden = !isNew;
+    if (isNew) $('new-rater').focus();
+  });
+
+  function buildScales() {
+    var host = $('scales');
+    host.innerHTML = '';
+    CATEGORIES.forEach(function (c) {
+      var wrap = document.createElement('div');
+      wrap.className = 'field';
+      var label = document.createElement('span');
+      label.className = 'label';
+      label.id = 'lbl-' + c.key;
+      label.textContent = c.label + ' (1 to 10)';
+      var group = document.createElement('div');
+      group.className = 'scale';
+      group.setAttribute('role', 'radiogroup');
+      group.setAttribute('aria-labelledby', label.id);
+      for (var i = 1; i <= 10; i++) group.appendChild(scaleButton(c.key, i));
+      wrap.appendChild(label);
+      wrap.appendChild(group);
+      host.appendChild(wrap);
+    });
+    var jn = $('jnsq');
+    jn.innerHTML = '';
+    [-1, 0, 1].forEach(function (v) {
+      var b = scaleButton('jnsq', v, v > 0 ? '+' + v : v < 0 ? '\u2212' + Math.abs(v) : '0');
+      jn.appendChild(b);
+    });
+  }
+
+  function scaleButton(key, value, text) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('data-key', key);
+    b.setAttribute('data-value', value);
+    var checked = key === 'jnsq' ? value === state.jnsq : state.values[key] === value;
+    b.setAttribute('aria-checked', String(checked));
+    b.textContent = text == null ? value : text;
+    b.addEventListener('click', function () {
+      if (key === 'jnsq') state.jnsq = value; else state.values[key] = value;
+      var group = b.parentNode;
+      group.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
+    });
+    return b;
+  }
+
+  function setStatus(kind, msg) {
+    var el = $('status');
+    if (!msg) { el.hidden = true; return; }
+    el.className = 'status ' + kind;
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
+  $('rate-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    setStatus('', '');
+
+    var filmId = $('film').value;
+    var raterVal = $('rater').value;
+    var newName = $('new-rater').value.trim();
+    var pass = $('passcode').value;
+
+    if (!filmId) return setStatus('err', 'Choose a film first.');
+    if (!raterVal) return setStatus('err', 'Choose your name.');
+    if (raterVal === '__new' && !newName) return setStatus('err', 'Type your name.');
+    var missing = CATEGORIES.filter(function (c) { return !state.values[c.key]; });
+    if (missing.length) return setStatus('err', 'Score ' + missing.map(function (c) { return c.label; }).join(', ') + ' before saving.');
+    if (!pass) return setStatus('err', 'Enter the group passcode.');
+
+    var btn = $('submit');
+    btn.disabled = true;
+    btn.textContent = 'Saving\u2026';
+
+    var raterPromise = raterVal === '__new'
+      ? rpc('sandy_add_rater', { p_passcode: pass, p_name: newName })
+      : Promise.resolve(Number(raterVal));
+
+    raterPromise.then(function (raterId) {
+      return rpc('sandy_submit_rating', {
+        p_passcode: pass,
+        p_film_id: Number(filmId),
+        p_rater_id: raterId,
+        p_sandy: state.values.sandy,
+        p_plot: state.values.plot,
+        p_cast: state.values.cast_score,
+        p_soundtrack: state.values.soundtrack,
+        p_location: state.values.location,
+        p_jnsq: state.jnsq
+      }).then(function () { return raterId; });
+    }).then(function (raterId) {
+      store('sandy.rater', String(raterId));
+      store('sandy.pass', $('remember').checked ? pass : null);
+      var title = $('film').options[$('film').selectedIndex].text.replace(/\s\(\d{4}\)$/, '');
+      state.values = {};
+      state.jnsq = 0;
+      buildScales();
+      $('film').value = '';
+      $('new-rater').value = '';
+      setStatus('ok', 'Saved your rating for ' + title + '.');
+      return load();
+    }).catch(function (err) {
+      if (err.code === '28000') setStatus('err', 'That passcode is not right. Check it and try again.');
+      else setStatus('err', 'Could not save your rating: ' + err.message + '. Nothing was saved, so you can try again.');
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = 'Save rating';
+    });
+  });
+
+  /* ---------- load ---------- */
+  function load() {
+    return Promise.all([rpc('sandy_get_leaderboard'), rpc('sandy_get_raters')]).then(function (r) {
+      state.films = r[0].map(function (f) {
+        return {
+          film_id: f.film_id, title: f.title, release_year: f.release_year, genres: f.genres,
+          votes: Number(f.votes), remaining_votes: Number(f.remaining_votes),
+          avg_sandy: f.avg_sandy, avg_plot: f.avg_plot, avg_cast: f.avg_cast,
+          avg_soundtrack: f.avg_soundtrack, avg_location: f.avg_location, avg_jnsq: f.avg_jnsq,
+          total_points: f.total_points, total_rank: f.total_rank,
+          adjusted_points: f.adjusted_points, adjusted_rank: f.adjusted_rank
+        };
+      });
+      state.raters = r[1];
+      renderBoard();
+      buildFilmSelect();
+      buildRaterSelect();
+    }).catch(function () {
+      $('summary').textContent = '';
+      $('board').innerHTML = '<li class="empty">Could not load the leaderboard. Check your connection and reload the page.</li>';
+    });
+  }
+
+  buildScales();
+  var savedPass = fetchStored('sandy.pass');
+  if (savedPass) { $('passcode').value = savedPass; $('remember').checked = true; }
+  if (location.hash === '#rate') showTab('rate');
+  load();
+})();
+</script>
+</body>
+</html>
